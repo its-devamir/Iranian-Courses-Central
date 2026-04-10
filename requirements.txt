@@ -1,0 +1,3 @@
+# Crawler + optional MySQL sync (unified_crawler.py)
+aiohttp>=3.9.0
+pymysql>=1.1.0

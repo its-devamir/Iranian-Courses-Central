@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Iranian Courses Central</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="top__inner">
+        <a href="#/" class="brand" id="brand-link">
+          <span class="brand__mark"></span>
+          <span class="brand__text">Iranian Courses Central</span>
+        </a>
+        <div class="top__stats muted" id="meta"></div>
+      </div>
+    </header>
+
+    <div id="db-banner" class="db-banner hidden" role="status" aria-live="polite"></div>
+
+    <div id="view-list" class="shell">
+      <aside class="sidebar">
+        <div class="panel">
+          <label class="field-label" for="q">جستجو</label>
+          <input id="q" class="field" type="search" placeholder="عنوان یا توضیح…" autocomplete="off" />
+
+          <label class="field-label">منابع</label>
+          <div id="sources" class="chips"></div>
+
+          <label class="field-label">موضوعات</label>
+          <div id="subjects" class="chips"></div>
+
+          <label class="check">
+            <input type="checkbox" id="is_free" />
+            <span>فقط رایگان</span>
+          </label>
+
+          <label class="field-label" for="sort">مرتب‌سازی</label>
+          <select id="sort" class="field">
+            <option value="students">محبوب‌ترین</option>
+            <option value="rating">بالاترین امتیاز</option>
+            <option value="new">جدیدترین</option>
+            <option value="price_asc">ارزان‌ترین</option>
+            <option value="price_desc">گران‌ترین</option>
+            <option value="title">عنوان</option>
+          </select>
+
+          <div class="panel__actions">
+            <button type="button" id="apply" class="btn btn--primary">اعمال فیلتر</button>
+            <button type="button" id="reset" class="btn">پاک کردن</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="toolbar">
+          <div class="toolbar__left">
+            <span id="summary" class="summary"></span>
+          </div>
+          <div class="toolbar__right">
+            <div class="seg" role="group" aria-label="نمایش">
+              <button type="button" class="seg__btn seg__btn--active" data-view="grid" id="btn-grid" title="شبکه">
+                شبکه
+              </button>
+              <button type="button" class="seg__btn" data-view="rows" id="btn-rows" title="ردیف">ردیف</button>
+            </div>
+            <a class="btn btn--ghost" id="csv-link" href="#" download>خروجی CSV</a>
+            <div class="pager">
+              <button type="button" id="prev" class="btn btn--icon" aria-label="صفحه قبل">‹</button>
+              <span id="pageinfo" class="pageinfo"></span>
+              <button type="button" id="next" class="btn btn--icon" aria-label="صفحه بعد">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="course-list" class="courses courses--grid" aria-live="polite"></div>
+      </main>
+    </div>
+
+    <div id="view-detail" class="detail-shell hidden" aria-hidden="true">
+      <div class="detail-inner">
+        <button type="button" class="btn btn--back" id="detail-back">← بازگشت به فهرست</button>
+        <div id="detail-content"></div>
+      </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

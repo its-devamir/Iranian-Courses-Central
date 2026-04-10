@@ -1,0 +1,28 @@
+USE course_hub;
+
+INSERT IGNORE INTO subjects (slug, label_fa, label_en, sort_order) VALUES
+('programming', 'برنامه‌نویسی', 'Programming', 10),
+('web', 'وب و فرانت‌اند', 'Web / Frontend', 20),
+('backend', 'بک‌اند و سرور', 'Backend', 30),
+('mobile', 'موبایل', 'Mobile', 40),
+('data_science', 'علوم داده و یادگیری ماشین', 'Data Science / ML', 50),
+('ai', 'هوش مصنوعی', 'Artificial Intelligence', 55),
+('devops', 'دوآپس و زیرساخت', 'DevOps', 60),
+('database', 'پایگاه داده', 'Database', 70),
+('security', 'امنیت', 'Security', 80),
+('network', 'شبکه', 'Networking', 90),
+('design', 'طراحی گرافیک و UX', 'Design / UX', 100),
+('business', 'کسب‌وکار و مدیریت', 'Business', 110),
+('marketing', 'بازاریابی دیجیتال', 'Marketing', 120),
+('office', 'آفیس و ابزارهای اداری', 'Office / Productivity', 130),
+('language', 'زبان خارجی', 'Language', 140),
+('science', 'علوم پایه', 'Science', 150),
+('soft_skills', 'مهارت‌های نرم', 'Soft Skills', 160),
+('finance', 'مالی و حسابداری', 'Finance / Accounting', 170),
+('law', 'حقوق', 'Law', 180),
+('medicine', 'پزشکی و سلامت', 'Health / Medicine', 190),
+('education', 'آموزش و پرورش', 'Education', 200),
+('music', 'موسیقی و صدا', 'Music / Audio', 210),
+('video', 'تدوین و ویدیو', 'Video / Editing', 220),
+('hardware', 'سخت‌افزار و الکترونیک', 'Hardware / Electronics', 230),
+('other', 'سایر', 'Other', 999);
