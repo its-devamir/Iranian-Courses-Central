@@ -1448,11 +1448,14 @@ async def _run_one_source(
         nonlocal mysql_conn
         if not _mysql_available():
             return
-        if mysql_conn is None:
-            mysql_conn = _mysql_connect()
+        # Map first — only open MySQL after we know there is something to upsert.
+        # Otherwise the first empty batch would open a connection and finally{} would still
+        # run soft-delete for this source, wiping all rows even though nothing was written.
         rows = _batch_to_rows(name, batch, fetched_at)
         if not rows:
             return
+        if mysql_conn is None:
+            mysql_conn = _mysql_connect()
         await asyncio.to_thread(_mysql_upsert_courses, mysql_conn, rows)
         mysql_conn.commit()
 
@@ -1466,13 +1469,23 @@ async def _run_one_source(
         st.last_error = str(e)
         log(f"❌ {name} failed: {e}")
     finally:
-        if mysql_conn is not None:
+        if _mysql_available():
             try:
-                # Any row not seen in this run is considered deleted.
-                _mysql_mark_deleted(mysql_conn, name, run_started_utc_naive)
-                mysql_conn.commit()
+                if mysql_conn is not None:
+                    # Rows not touched this run (same source) become soft-deleted.
+                    _mysql_mark_deleted(mysql_conn, name, run_started_utc_naive)
+                    mysql_conn.commit()
+                elif st.status == "ok" and len(out) == 0:
+                    # Successful crawl returned zero items: nothing was upserted; still mark stale rows.
+                    c = _mysql_connect()
+                    try:
+                        _mysql_mark_deleted(c, name, run_started_utc_naive)
+                        c.commit()
+                    finally:
+                        c.close()
             finally:
-                mysql_conn.close()
+                if mysql_conn is not None:
+                    mysql_conn.close()
         st.finished_at = time.perf_counter()
 
     meta = {

@@ -153,6 +153,10 @@ def meta():
                 subjects = [{"slug": r["slug"], "label": r["label_fa"]} for r in cur.fetchall()]
                 cur.execute("SELECT COUNT(*) AS t FROM courses WHERE is_deleted = 0")
                 total = int(cur.fetchone()["t"])
+                cur.execute("SELECT COUNT(*) AS t FROM courses")
+                rows_in_table = int(cur.fetchone()["t"])
+                cur.execute("SELECT COUNT(*) AS t FROM courses WHERE is_deleted = 1")
+                soft_deleted = int(cur.fetchone()["t"])
     except Exception as e:
         return {
             "db": False,
@@ -164,6 +168,8 @@ def meta():
     return {
         "db": True,
         "total_courses": total,
+        "courses_in_db": rows_in_table,
+        "courses_soft_deleted": soft_deleted,
         "sources": sources,
         "subjects": subjects,
     }

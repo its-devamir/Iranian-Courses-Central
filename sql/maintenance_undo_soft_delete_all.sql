@@ -1,0 +1,5 @@
+-- Emergency: show all courses in the web UI again after a bad crawl soft-deleted everything.
+-- Safe only if you intend to reset visibility; the next successful crawl will set is_deleted correctly again.
+--
+-- USE course_hub;
+-- UPDATE courses SET is_deleted = 0;

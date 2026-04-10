@@ -178,6 +178,7 @@ CONTRIBUTING.md       # how to add a source
 | Empty `git_ir` / timeouts | Provider or network block — use `CRAWL_DISABLE=git_ir` or `--sources` without it. |
 | Quera **429** | Lower `DETAIL_CONCURRENCY_QUERA`, raise `DETAIL_REQUEST_PAUSE_MS`, or `ENABLE_DETAIL_FETCH=0`. |
 | Web UI “no DB” banner | Set `MYSQL_HOST` in `.env`, import schema, restart `web/server.py`. |
+| Web UI shows **0 courses** but MySQL is running | The list API only shows **`is_deleted = 0`**. Check `/api/meta`: if `courses_soft_deleted` equals `courses_in_db`, everything was soft-deleted (often from an earlier crawler bug where MySQL connected but **no rows were upserted** before `mark_deleted` ran — fixed in current `unified_crawler.py`). **Recover:** run `UPDATE courses SET is_deleted = 0;` (see `sql/maintenance_undo_soft_delete_all.sql`), then run a fresh crawl. |
 | `last_seen_at` / `is_deleted` errors | Run the `ALTER TABLE` above on older databases. |
 
 ---
@@ -290,4 +291,5 @@ py .\web\server.py
 | `git_ir` خالی / تایم‌اوت | فیلترش کنید یا از `CRAWL_DISABLE` استفاده کنید. |
 | کوئرا **429** | `DETAIL_CONCURRENCY_QUERA` و `DETAIL_REQUEST_PAUSE_MS` را ملایم‌تر کنید یا `ENABLE_DETAIL_FETCH=0`. |
 | بنر «بدون DB» در وب | `MYSQL_HOST` در `.env`، اجرای اسکیما، ری‌استارت `web/server.py`. |
+| MySQL روشن است ولی **۰ دوره** در وب | UI فقط `is_deleted=0` را نشان می‌دهد. اگر در `/api/meta` مقدار `courses_soft_deleted` با `courses_in_db` برابر است، همه حذف‌نرم شده‌اند (باگ قدیمی کراولر — در نسخهٔ فعلی `emit` اصلاح شده). بازیابی: `UPDATE courses SET is_deleted = 0;` (فایل `sql/maintenance_undo_soft_delete_all.sql`) سپس کراول تازه. |
 | خطای ستون `last_seen_at` | بلوک `ALTER TABLE` در بخش انگلیسی README را روی دیتابیس قدیمی اجرا کنید. |

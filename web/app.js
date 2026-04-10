@@ -79,6 +79,8 @@ function csvHref(state) {
 let metaSubjectLabels = new Map();
 let listState = null;
 let dbOnline = false;
+/** Last /api/meta payload (for empty-list hints). */
+let lastMeta = null;
 let viewMode = localStorage.getItem(VIEW_STORAGE) === "rows" ? "rows" : "grid";
 
 function setViewMode(mode) {
@@ -241,9 +243,25 @@ async function renderList() {
       return;
     }
     const total = data.total || 0;
-    $("summary").textContent = `${total.toLocaleString("fa-IR")} نتیجه${
+    let summaryText = `${total.toLocaleString("fa-IR")} نتیجه${
       data.use_fulltext ? " · جستجوی متنی" : ""
     }`;
+    const noFilters =
+      !state.q &&
+      state.sources.size === 0 &&
+      state.subjects.size === 0 &&
+      !state.is_free;
+    if (total === 0 && noFilters && lastMeta && lastMeta.db === true) {
+      const inDb = lastMeta.courses_in_db ?? 0;
+      const soft = lastMeta.courses_soft_deleted ?? 0;
+      if (inDb === 0) {
+        summaryText +=
+          " — جدول courses خالی است. کراولر را با همان .env (MYSQL_HOST) اجرا کنید: py .\\unified_crawler.py";
+      } else if (soft > 0 && lastMeta.total_courses === 0) {
+        summaryText += ` — همهٔ ${inDb.toLocaleString("fa-IR")} ردیف به‌صورت «حذف نرم» علامت خورده‌اند (is_deleted=1). یک کراول کامل موفق دوباره اجرا کنید یا در MySQL بررسی کنید.`;
+      }
+    }
+    $("summary").textContent = summaryText;
     $("pageinfo").textContent = `${data.page} / ${data.pages}`;
 
     $("prev").disabled = data.page <= 1;
@@ -405,6 +423,7 @@ async function boot() {
   $("sort").value = listState.sort;
 
   const meta = await fetchMeta();
+  lastMeta = meta;
   dbOnline = meta.db === true;
   const banner = $("db-banner");
   if (meta.db === false) {
@@ -423,7 +442,13 @@ async function boot() {
   } else {
     banner.classList.add("hidden");
     banner.textContent = "";
-    $("meta").textContent = `${meta.total_courses.toLocaleString("fa-IR")} دوره در پایگاه`;
+    const inDb = meta.courses_in_db ?? meta.total_courses;
+    const soft = meta.courses_soft_deleted ?? 0;
+    if (meta.total_courses === 0 && inDb > 0) {
+      $("meta").textContent = `۰ دورهٔ فعال — ${inDb.toLocaleString("fa-IR")} ردیف در جدول (${soft.toLocaleString("fa-IR")} حذف‌نرم)`;
+    } else {
+      $("meta").textContent = `${meta.total_courses.toLocaleString("fa-IR")} دوره در پایگاه`;
+    }
     const csvA = $("csv-link");
     csvA.setAttribute("href", csvHref(listState));
     csvA.removeAttribute("aria-disabled");
